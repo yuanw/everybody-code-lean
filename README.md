@@ -19,6 +19,7 @@ direnv allow                     # or: nix develop
 lake build                       # whole repo; Mathlib comes from the store
 lean Quests/Q01.lean             # check + run #evals in one file
 lake env lean Quests/Q01.lean    # same, with lake's own search path (what the LSP uses)
+lake env repl                    # JSON REPL (leanprover-community/repl)
 nix build                        # reproducible build of the package
 ```
 

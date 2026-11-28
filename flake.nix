@@ -2,15 +2,12 @@
   description = "Lean 4 project built by nixpkgs leanPackages (Mathlib prebuilt)";
 
   inputs = {
-    # flake.lock is the real pin. Mathlib comes prebuilt from the caches below
-    # and only one nixpkgs rev is cached at a time, so before running
-    # `nix flake update nixpkgs`, check that `nix build` still substitutes.
-    nixpkgs.url = "github:NixOS/nixpkgs/0bb2eedc20e4739f29e8045034f2828ad7054f8f";
-    flake-parts.url = "github:hercules-ci/flake-parts";
-    lean-flakes.url = "github:yuanwang-wf/lean-flakes";
+    lean-flakes.url = "github:yuanw/lean-flakes";
+    nixpkgs.follows = "lean-flakes/nixpkgs";
+    flake-parts.follows = "lean-flakes/flake-parts";
   };
 
-  outputs = inputs @ { self, nixpkgs, flake-parts, ... }:
+  outputs = inputs @ { flake-parts, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = [ "aarch64-darwin" "aarch64-linux" "x86_64-darwin" "x86_64-linux" ];
       imports = [ inputs.lean-flakes.flakeModule ];
@@ -21,6 +18,7 @@
           packageName = "Quests";
           # Set to false for core Lean, and drop the `import Mathlib` lines.
           mathlib = true;
+          repl = true;
         };
       };
     };
