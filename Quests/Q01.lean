@@ -17,7 +17,7 @@ Outposts of the first defensive ring, each with how many enchanted pine cones it
 still has. Save the site's *Download* to `Inputs/2026/q01.txt` and paste the
 contents between `r#"` and `"#`. -/
 
-def raw : String := r#"1,2,3,4,5,6,7,8,9,10,11,12,18,20,24,28,30,33,34,35,36,40,41,42,44,46,48,50,53,54,55,56,57,60,61,62,68,70,71,73,78,79,80,81,83,86,90,95,96,100,150,165,193,198,202,235,256,281,295,307,314,324,345,361,372,382,410,546,547,578,591,595,605,606,614,628,640,645,653,662,667,670,714,718,750,766,788,794,807,817,867,873,890,891,903,930,937,947,958,979"#
+def raw : String := r#"1,2,3,4,5,6,7,8,9,10,11,12,19,20,21,24,25,28,29,30,32,35,37,38,40,44,48,49,50,52,53,54,56,59,60,62,63,68,70,71,78,80,81,82,88,90,92,96,97,100,126,134,135,139,201,235,244,253,261,285,286,316,347,366,379,390,392,394,401,409,413,418,482,513,516,524,541,549,565,593,599,620,630,647,672,689,702,717,728,783,789,825,847,910,911,949,959,960,985,992"#
 
 /-- Any run of digits is one note, so comma- and newline-separated both work. -/
 def numbers : List Nat := (raw.split (fun c => !c.isDigit)).toList.filterMap (fun s => s.toString.toNat?)
@@ -86,8 +86,9 @@ accepted. -/
 
 namespace PartII
 
--- def solve (n : Nat) : Nat := sorry
--- def answer : Nat := (numbers.map solve).sum
+def solve (n : Nat) : Nat := if n ≤ 8 then 8 - n else (let r = Nat.mod 4 n in if r == 0 else 0 else 4 - r)
+def answer : Nat := (numbers.map solve).sum
+#eval answer
 -- example : answer = 123456 := by native_decide
 
 end PartII
