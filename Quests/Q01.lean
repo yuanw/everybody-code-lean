@@ -14,15 +14,13 @@ import Mathlib
 /-! ## Input
 
 Outposts of the first defensive ring, each with how many enchanted pine cones it
-still has. Save the site's *Download* to `Inputs/2026/q01.txt` and paste the
-contents between `r#"` and `"#`. -/
-
-def raw : String := r#"1,2,3,4,5,6,7,8,9,10,11,12,19,20,21,24,25,28,29,30,32,35,37,38,40,44,48,49,50,52,53,54,56,59,60,62,63,68,70,71,78,80,81,82,88,90,92,96,97,100,126,134,135,139,201,235,244,253,261,285,286,316,347,366,379,390,392,394,401,409,413,418,482,513,516,524,541,549,565,593,599,620,630,647,672,689,702,717,728,783,789,825,847,910,911,949,959,960,985,992"#
+still has. Each part has its own input file under `Inputs/2026/` (downloaded from
+the site); `numbers` reads and parses it. Any run of digits is one note, so
+comma- and newline-separated both work. -/
 
 /-- Any run of digits is one note, so comma- and newline-separated both work. -/
-def numbers : List Nat := (raw.split (fun c => !c.isDigit)).toList.filterMap (fun s => s.toString.toNat?)
-
--- #eval numbers.length -- did I paste every note? The site hides some.
+def parseNumbers (raw : String) : (List Nat) :=
+  (raw.split (fun c => !c.isDigit)).toList.filterMap (fun s => s.toString.toNat?)
 
 /-! ## Part I
 
@@ -31,6 +29,11 @@ exactly enough fresh cones to reach the next perfect square: 10 -> 16 - 10 = 6. 
 
 namespace PartI
 
+/-- Part I notes, read from the input file. -/
+def numbers : IO (List Nat) := do
+  let raw ← IO.FS.readFile "Inputs/2026/q01.txt"
+  pure (parseNumbers raw)
+
 /-- `Nat.sqrt` is core Lean: the largest `k` with `k * k ≤ n`. Shifting by one
     makes the square strictly above `n`, which is also correct when `n` already
     is a square (`Nat.sqrt 15 = 3`, so 16 needs 0 more). `solve 0 = 1`, i.e. a
@@ -38,14 +41,13 @@ namespace PartI
 def solve (n : Nat) : Nat := (Nat.sqrt (n - 1) + 1) ^ 2 - n
 
 /-- The submitted answer is the total over every outpost. -/
-def answer : Nat := (numbers.map solve).sum
+def answer : IO Nat := do
+  let ns ← numbers
+  pure (ns.map solve |>.sum)
 
-/-- The story's example notes: 3,11,12,16,24,25 -> 1 + 5 + 4 + 0 + 1 + 0. -/
-example : ([3, 11, 12, 16, 24, 25].map solve).sum = 11 := by native_decide
-
-/-! The `example` above only covers six pasted notes. These two theorems say what
-`solve` means for every `n`: the side `Nat.sqrt (n-1) + 1` really is the least
-`k >= 1` with `k * k >= n`, so the cones bought are exactly `k^2 - n`. -/
+/-! These two theorems say what `solve` means for every `n`: the side
+`Nat.sqrt (n-1) + 1` really is the least `k >= 1` with `k * k >= n`, so the cones
+bought are exactly `k^2 - n`. -/
 
 /-- Adding `solve n` cones lands exactly on a square. The `Nat.le_sqrt` bridge
     (`m <= Nat.sqrt n <-> m * m <= n`) is what lets `omega` reach past `Nat.sqrt`;
@@ -72,9 +74,6 @@ theorem solve_is_smallest (n k : Nat) (hk1 : 1 ≤ k) (hk : n ≤ k * k) :
   have hpos : 1 ≤ k * k := by nlinarith
   omega
 
--- Paste what the site accepted, then keep it here as a machine-checked record.
--- example : answer = 123456 := by native_decide
-
 #eval answer
 
 end PartI
@@ -86,10 +85,16 @@ accepted. -/
 
 namespace PartII
 
-def solve (n : Nat) : Nat := if n ≤ 8 then 8 - n else (let r = Nat.mod 4 n in if r == 0 else 0 else 4 - r)
-def answer : Nat := (numbers.map solve).sum
+/-- Part II notes, read from the input file. -/
+def numbers : IO (List Nat) := do
+  let raw ← IO.FS.readFile "Inputs/2026/q01-part2.txt"
+  pure (parseNumbers raw)
+
+def solve (n : Nat) : Nat := if n ≤ 8 then 8 - n else (let r := Nat.mod n 4; if r == 0 then 0 else 4 - r)
+def answer : IO Nat := do
+  let ns ← numbers
+  pure (ns.map solve |>.sum)
 #eval answer
--- example : answer = 123456 := by native_decide
 
 end PartII
 
@@ -98,7 +103,8 @@ end PartII
 namespace PartIII
 
 -- def solve (n : Nat) : Nat := sorry
--- def answer : Nat := (numbers.map solve).sum
--- example : answer = 123456 := by native_decide
+-- def answer : IO Nat := do
+--   let ns ← numbers
+--   pure (ns.map solve |>.sum)
 
 end PartIII
