@@ -12,13 +12,26 @@
       systems = [ "aarch64-darwin" "aarch64-linux" "x86_64-darwin" "x86_64-linux" ];
       imports = [ inputs.lean-flakes.flakeModule ];
 
-      perSystem = { ... }: {
+      perSystem = { pkgs, system, ... }: {
+        _module.args.pkgs = import inputs.nixpkgs {
+          inherit system;
+          config.allowUnfreePredicate = pkg:
+            builtins.elem (inputs.nixpkgs.lib.getName pkg) [ "vscode" ];
+        };
+
         lean = {
           src = ./.;
           packageName = "Quests";
           # Set to false for core Lean, and drop the `import Mathlib` lines.
           mathlib = true;
           repl = true;
+          devShellPackages = [
+            (pkgs.vscode-with-extensions.override {
+              vscodeExtensions = [
+                pkgs.vscode-extensions.leanprover.lean4
+              ];
+            })
+          ];
         };
       };
     };
